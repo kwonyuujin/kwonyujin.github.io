@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko" id="top"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>백엔드 개발자 | 권유진</title><link rel="stylesheet" href="style.css"><script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script></head>
+<body><header><nav class="wrap"><a class="brand" href="#top"><svg viewBox="0 0 24 24"><path d="M2 11 12 2 22 11M5 9v12h5v-7h4v7h5V9"/></svg>Yujin.</a><div><a href="#top" class="on">About me</a><a href="#projects" class="">프로젝트</a><a href="#skills" class="">기술</a><a href="#education" class="">학력 · 활동</a><button id="theme" aria-label="다크 모드 전환"><svg viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z"/></svg></button></div></nav></header><main><section class="hero"><div class="wrap lead"><div><div class="eyebrow">BACKEND PORTFOLIO</div>
+<h1>사용자가<br><em>기다리는 시간</em>을<br>줄이는 개발자</h1>
+<div class="intro">권유진 <span> &nbsp;/&nbsp; Backend Engineer</span></div>
+<p class="summary">SafeBell에서 주변 안전 정보를 조회하는 데 10분이 넘게 걸렸습니다.<br>주소를 처리하는 방식을 바꿔 <a href="safe.html#result">10초 안에</a> 결과를 띄웠습니다.</p>
+<div class="links"><a class="primary" href="portfolio.pdf" download="권유진_백엔드_포트폴리오.pdf"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/></svg>포트폴리오 PDF</a><a href="https://github.com/kwonyuujin"><svg viewBox="0 0 24 24"><path d="M9 22v-4c-4 1-4-2-6-2m12 6v-4c0-1-.4-1.7-1-2 5-.5 7-2.5 7-6 0-1.5-.6-3-2-4 .4-1.4.3-2.7 0-4-2 0-3 1-4 2a13 13 0 0 0-6 0C8 3 7 2 5 2c-.3 1.3-.4 2.6 0 4-1.4 1-2 2.5-2 4 0 3.5 2 5.5 7 6-.6.3-1 1-1 2"/></svg>GitHub</a><a href="mailto:ch80551@gmail.com"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>이메일</a></div></div>
+<div class="art"><a class="phone" href="hear.html"><img src="hear.webp" alt="hearO 소리 인식 프로젝트"></a><a class="phone" href="safe.html"><img src="near.png" alt="SafeBell 주변 탐색 프로젝트"></a></div></div></section>
+<div class="wrap"><div class="bar"><b>목차</b><a href="#projects">프로젝트</a><a href="#about">자기소개</a><a href="#skills">기술</a><a href="#education">학력 · 활동</a></div>
+<section id="projects" class="section"><h2>프로젝트<em>.</em></h2><div class="cards"><a href="safe.html"><div class="preview safe"><img src="near.png" alt="주변 탐색"><img src="img2.webp" alt="귀가 목적지 선택"></div><small>안심 귀가 서비스</small><h3>SafeBell</h3><p>주변 탐색에 걸리는 시간을 10분 이상에서 10초 이내로 줄였습니다.</p></a><a href="hear.html"><div class="preview hear"><img src="hear.webp" alt="소리 인식"><img src="search.webp" alt="수어 검색"></div><small>청각장애인을 위한 일상 지원 앱</small><h3>hearO</h3><p>소리 인식 API를 개발했고, 팀은 뉴챕터와 개발물 양도 협약을 맺었습니다.</p></a><a href="festa.html"><div class="preview festa"><img src="img4.webp" alt="문화행사 홈"><img src="img3.webp" alt="행사 상세"></div><small>경기도 문화행사 탐색 서비스</small><h3>경기페스타</h3><p>주차장 지도와 목록이 외부 API에서 받은 데이터를 공유하도록 했습니다.</p></a></div></section>
+<section class="section split" id="about"><h2>자기소개<em>.</em></h2><div>
+<article><h3>지도가 뜰 때까지 기다리며 배운 것</h3><p>SafeBell을 만들면서 가장 기뻤던 순간은 지도에 첫 마커가 찍혔을 때보다, 코드를 고친 뒤 같은 화면이 몇 초 만에 떴을 때였습니다. 밤길에 주변을 확인하려는 사람에게 10분은 너무 긴 시간이었습니다. 그래서 좌표 변환을 시작하기 전에 어떤 주소까지 처리할 필요가 있는지부터 따져 봤습니다.</p><a href="safe.html#work">SafeBell의 조회 범위와 중복 처리</a></article>
+<article><h3>AI와 검토한 코드도 앱에서 확인할 이유</h3><p>hearO의 로그인 응답을 수정하면서 토큰의 용도가 더 잘 드러나도록 이름을 바꾸려 했습니다. AI와 변경안을 검토하다 기존 앱이 그 값을 읽지 못할 수 있다는 점을 발견했습니다. 안드로이드 팀과 정한 이름을 유지하고 새 값만 추가했습니다. 이 경험 이후로 API를 수정할 때는 호출하는 쪽에서 어떤 필드를 쓰는지도 함께 살핍니다.</p><a href="hear.html#auth">hearO의 카카오 로그인 응답 변경</a></article>
+<article><h3>팀이 같은 규칙으로 작업하려면</h3><p>프로젝트를 시작할 때 팀원들과 브랜치 이름과 리뷰 방식을 먼저 맞춥니다. 기능별 이슈 번호를 브랜치에 넣고 변경 사항을 PR로 남기면, 코드를 다시 읽을 때 어떤 요청 때문에 수정했는지 찾아갈 수 있습니다.</p></article></div></section>
+<section id="skills" class="section split"><h2>기술<em>.</em></h2><div>
+<a class="row" href="safe.html#work"><b>Java · Caffeine</b><span>SafeBell에서 주소별 좌표 재사용과 병렬 처리</span></a>
+<a class="row" href="hear.html#api"><b>Spring Boot · WebClient</b><span>hearO에서 음성 파일 검증과 AI 서버 연동</span></a>
+<a class="row" href="hear.html#auth"><b>Spring Security · OAuth2</b><span>카카오 로그인과 토큰 전달</span></a>
+<a class="row" href="festa.html#db"><b>JPA · MySQL</b><span>경기페스타 회원과 행사 간 즐겨찾기 관계</span></a>
+<a class="row" href="festa.html#chat"><b>WebSocket · STOMP</b><span>동행 모임 실시간 채팅</span></a></div></section>
+<section class="section split" id="education"><h2>학력 · 활동<em>.</em></h2><div>
+<div class="row"><b>가톨릭대학교 컴퓨터정보공학부</b><span>2021.03 입학 · 2027.02 졸업 예정</span></div>
+<a class="row" href="hear.html#impact"><b>제15회 피우다프로젝트 · HearOZ</b><span>2026.03 개발물 양도 협약 체결</span></a>
+<div class="row"><b>GDG on Campus CUK</b><span>4기 Java · 5기 React 스터디</span></div>
+<div class="row"><b>구름톤 유니브 4기</b><span>2025.03 – 09 백엔드 수료 · 시즌톤 예선 참가</span></div>
+<div class="row"><b>자격증</b><span>정보처리기사 · SQLD · ADsP</span></div></div></section></div></main>
+<footer class="wrap"><b>© 2026 권유진</b><a href="mailto:ch80551@gmail.com">ch80551@gmail.com</a><a href="https://github.com/kwonyuujin">GitHub</a><a href="#top">맨 위로</a></footer>
+<dialog aria-label="화면 확대"><img alt=""><button>닫기</button></dialog><script src="app.js"></script></body></html>

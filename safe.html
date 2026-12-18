@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko" id="top"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SafeBell | 권유진</title><link rel="stylesheet" href="style.css"><script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script></head>
+<body><header><nav class="wrap"><a class="brand" href="index.html#top"><svg viewBox="0 0 24 24"><path d="M2 11 12 2 22 11M5 9v12h5v-7h4v7h5V9"/></svg>Yujin.</a><div><a href="index.html#top" class="">About me</a><a href="index.html#projects" class="on">프로젝트</a><a href="index.html#skills" class="">기술</a><a href="index.html#education" class="">학력 · 활동</a><button id="theme" aria-label="다크 모드 전환"><svg viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z"/></svg></button></div></nav></header><main><div class="wrap case"><a href="index.html#projects">프로젝트 목록</a><h1>SafeBell<em>.</em></h1><h3>안심 귀가 서비스</h3><small>Java · Spring Boot · Caffeine</small><p>백엔드에서 현재 위치를 기준으로 주변의 안전 정보를 지도에 표시하는 기능을 맡았습니다.</p>
+ <div class="links"><a href="#work">문제 해결</a><a href="#api">API 명세</a><a href="#db">ERD</a><a href="#test">테스트</a></div>
+ <div class="gallery"><button aria-label="주변 탐색 확대"><img src="near.png" alt="주변 탐색"></button><button aria-label="귀가 목적지 선택 확대"><img src="img2.webp" alt="귀가 목적지 선택"></button></div>
+ <h2 id="work">근처 정보만 필요한데 왜 10분이 걸렸을까?</h2><p>공공데이터에는 주소가 들어 있었고 지도에는 위도와 경도가 필요했습니다. 멀리 있는 주소까지 변환하면 사용자가 실제로 볼 지점보다 훨씬 많은 외부 요청을 보내게 됩니다.</p>
+<h3>좌표를 구하기 전에 후보 줄이기</h3><p>현재 위치와 반경 주변의 여러 지점이 속한 읍면동을 조회했습니다. 행정구역 경계 너머의 주소도 후보에 넣고, 좌표를 얻은 뒤에는 실제 거리로 다시 걸렀습니다. 지점을 골라 확인하는 방식이라 복잡한 경계에서는 누락 여부를 별도로 검증해야 합니다.</p>
+<h3>한 요청 안에서는 집합, 요청 사이에서는 캐시</h3><p>같은 주소가 다시 나오면 집합에 추가되지 않는 성질을 이용해 작업 등록을 건너뛰었습니다. 이전에 변환한 좌표는 Caffeine에 최대 12시간 보관했습니다. 변환 작업은 전용 스레드 8개로 나누고 먼저 끝난 결과부터 처리했습니다.</p>
+<h2 id="result">10분 이상에서 10초 이내로</h2><p>개발 중 주변 탐색 결과가 화면에 나타날 때까지 관찰한 시간입니다. 조회 범위와 캐시, 병렬 처리 방식을 함께 바꿨습니다. 동일 조건에서 반복 측정한 평균이나 개별 변경의 효과는 확인하지 못했습니다.</p>
+ <h3>요청 처리 구조</h3><div class="flow arch"><div>앱<span>위도·경도·반경</span></div><i>→</i><div>Spring Boot<span>주변 행정구역 선별</span></div><i>→</i><div>VWorld · 캐시<span>주소별 좌표 변환</span></div><i>→</i><div>거리 계산<span>반경 안의 좌표 반환</span></div></div>
+ <h2 id="api">API 명세</h2><pre>GET /api/v1/criminals/coords/nearby?lat=37.50&lon=127.03&radius=500</pre><p>lat과 lon은 현재 위치입니다. radius의 기본값은 500m이며 100m 미만은 100m로, 1km 초과는 1km로 조정합니다. 응답은 반경 안에 있는 지점의 좌표 목록입니다.</p>
+ <details open><summary>CriminalApiService.java 발췌</summary><pre>if (!uniqAddr.add(addr)) continue;
+
+cs.submit(() -&gt; vworldClient.geocodeParcel(addr).map(p -&gt; {
+    double d = haversineMeters(lat, lon, p.lat().doubleValue(), p.lon().doubleValue());
+    if (d &gt; r) return null;</pre></details>
+ <h2 id="db">귀가 기록 ERD</h2><small>JPA 엔티티 기준 · 주요 필드만 표시</small><div class="flow "><div>User<span>id</span></div><i>1:N</i><div>SafeWalkSession<span>id · ward_id · started_at</span></div><i>1:N</i><div>SafeWalkTrack<span>session_id · lat · lon · captured_at</span></div></div><p>주변 탐색과 별개로 귀가 이력을 저장하는 구조입니다. 한 번의 귀가에 여러 위치 기록이 쌓입니다. 출발지와 도착지는 세션에 한 번 저장하고, 이동할 때마다 좌표와 측정 시각만 별도 행에 남깁니다.</p>
+ <h2 id="test">테스트 범위와 다음 검증 과제</h2><p>저장소의 자동 테스트는 Spring Boot가 애플리케이션 컨텍스트를 불러오는지 확인하는 <code>contextLoads()</code>까지입니다.</p><h3>추가할 기능 테스트</h3><p>반경 99m와 1,001m를 입력해 보정값을 확인하고, 중복 주소를 넣어 외부 호출 횟수를 검사할 계획입니다. 같은 좌표와 데이터로 캐시가 비었을 때와 채워졌을 때의 응답 시간도 나눠 측정하려 합니다.</p>
+ <div class="bar" style="margin-top:55px"><a href="index.html#projects">전체 프로젝트</a><a href="hear.html">다음 프로젝트 · hearO</a></div></div></main>
+<footer class="wrap"><b>© 2026 권유진</b><a href="mailto:ch80551@gmail.com">ch80551@gmail.com</a><a href="https://github.com/kwonyuujin">GitHub</a><a href="#top">맨 위로</a></footer>
+<dialog aria-label="화면 확대"><img alt=""><button>닫기</button></dialog><script src="app.js"></script></body></html>

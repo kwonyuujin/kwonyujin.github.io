@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko" id="top"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>경기페스타 | 권유진</title><link rel="stylesheet" href="style.css"><script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script></head>
+<body><header><nav class="wrap"><a class="brand" href="index.html#top"><svg viewBox="0 0 24 24"><path d="M2 11 12 2 22 11M5 9v12h5v-7h4v7h5V9"/></svg>Yujin.</a><div><a href="index.html#top" class="">About me</a><a href="index.html#projects" class="on">프로젝트</a><a href="index.html#skills" class="">기술</a><a href="index.html#education" class="">학력 · 활동</a><button id="theme" aria-label="다크 모드 전환"><svg viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z"/></svg></button></div></nav></header><main><div class="wrap case"><a href="index.html#projects">프로젝트 목록</a><h1>경기페스타<em>.</em></h1><h3>경기도 문화행사 탐색 서비스</h3><small>Spring Boot · MySQL · STOMP</small><p>경기도 문화행사 정보를 찾고 함께 갈 사람을 만나는 서비스입니다. 행사 조회와 주차장 검색, 동행 채팅의 백엔드 개발에 참여했습니다.</p>
+ <div class="links"><a href="#work">문제 해결</a><a href="#api">API 명세</a><a href="#db">ERD</a><a href="#test">테스트</a></div>
+ <div class="gallery"><button aria-label="문화행사 홈 확대"><img src="img4.webp" alt="문화행사 홈"></button><button aria-label="행사 상세 확대"><img src="img3.webp" alt="행사 상세"></button><button aria-label="모임 채팅 확대"><img src="img5.webp" alt="모임 채팅"></button></div>
+ <h2 id="work">시군을 바꿀 때마다 같은 데이터를 받아야 할까?</h2><p>사용자는 시군별로 주차장을 보지만 외부 API에서 가져오는 원본은 경기도 전체 목록입니다. 시군마다 캐시를 만들면 같은 데이터가 여러 번 저장됩니다.</p><h3>전체 데이터는 한 번 저장하고 조건은 나중에 적용하기</h3><p>세 화면이 ALL이라는 하나의 키를 사용하도록 했습니다. 10분 동안 원본을 재사용하면서 서비스에서 요청한 시군에 맞게 추립니다. 그동안 외부에서 바뀐 정보는 갱신 전까지 반영되지 않을 수 있습니다.</p><h3>빈 응답은 저장하지 않기</h3><p>외부 API에서 일시적으로 빈 목록이 내려왔을 때 이 값을 저장하면 다음 사용자도 빈 결과를 보게 됩니다. null과 빈 목록은 캐시에서 제외해 다음 요청에서 다시 조회하도록 했습니다.</p>
+ <h3>요청 처리 구조</h3><div class="flow arch"><div>지도·목록·상세<span>주차장 조회</span></div><i>→</i><div>ParkingInfoService<span>조회 조건 확인</span></div><i>→</i><div>ParkingApiCache<span>ALL 키로 재사용</span></div><i>→</i><div>외부 API<span>캐시가 없을 때만 조회</span></div></div>
+ <h2 id="api">API 명세</h2><pre>GET /api/auth/user/parking/map/{sigunNm}
+GET /api/auth/user/parking/list/{sigunNm}
+GET /api/auth/user/parking/detail/{sigunNm}/{parkingId}</pre><p>sigunNm은 시군명, parkingId는 주차장 식별자입니다. 지도는 좌표가 있는 항목을 표시합니다. 목록에서는 검색어 q, 유료 여부 paid, 좌표 유무 필터 geoOnly를 선택할 수 있습니다.</p>
+ <details open><summary>ParkingApiCache.java 발췌</summary><pre>@Cacheable(
+    value = &quot;parkingRows&quot;,
+    key = &quot;&#x27;ALL&#x27;&quot;,
+    unless = &quot;#result == null || #result.isEmpty()&quot;
+)</pre></details><h2 id="chat">동행 모임의 실시간 채팅</h2><p>행사 조회에는 HTTP를 사용하고, 대화방에서는 WebSocket 연결 위에 STOMP를 사용했습니다. 서버에서 메시지 전송은 /chat/message, 방 입장은 /chat/room/{roomId}/enter로 구분해 처리합니다.</p>
+ <h2 id="db">행사 즐겨찾기 ERD</h2><small>JPA 엔티티 기준 · 주요 필드만 표시</small><div class="flow "><div>Member<span>member_id</span></div><i>1:N</i><div>EventFavorite<span>favorite_id · member_id · event_id</span></div><i>N:1</i><div>Event<span>event_id · title</span></div></div><p>회원 한 명은 여러 행사를 저장할 수 있고 하나의 행사는 여러 회원이 저장할 수 있습니다. 연결 테이블에 두 ID와 저장 시각을 두면 행사 제목이나 일정이 바뀌어도 원본 행사만 수정하면 됩니다.</p>
+ <h2 id="test">테스트 범위와 다음 검증 과제</h2><p>저장소의 자동 테스트는 Spring Boot가 애플리케이션 컨텍스트를 불러오는지 확인하는 <code>contextLoads()</code>까지입니다.</p><h3>추가할 기능 테스트</h3><p>수원시와 성남시를 연달아 요청했을 때 원본 호출은 한 번이고 각 응답의 지역은 다른지 확인하려 합니다. 첫 응답이 비어 있을 때 두 번째 요청이 외부 API를 다시 호출하는지도 검사할 계획입니다.</p>
+ <div class="bar" style="margin-top:55px"><a href="index.html#projects">전체 프로젝트</a><a href="safe.html">다음 프로젝트 · SafeBell</a></div></div></main>
+<footer class="wrap"><b>© 2026 권유진</b><a href="mailto:ch80551@gmail.com">ch80551@gmail.com</a><a href="https://github.com/kwonyuujin">GitHub</a><a href="#top">맨 위로</a></footer>
+<dialog aria-label="화면 확대"><img alt=""><button>닫기</button></dialog><script src="app.js"></script></body></html>
